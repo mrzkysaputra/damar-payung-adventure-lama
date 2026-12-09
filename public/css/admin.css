@@ -25,3 +25,5 @@
 .btn,.btn-light{border-radius:999px;padding:10px 20px}
 .btn-light{background:#fff;color:var(--ink);border:1px solid var(--line)}
 @media(max-width:800px){.admin-wrap{grid-template-columns:1fr}.admin-side{position:static;height:auto}.admin-main{padding:16px}}
+.btn.btn-light,button.btn.btn-light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.btn-light:hover,button.btn.btn-light:hover{background:var(--leaf)}
