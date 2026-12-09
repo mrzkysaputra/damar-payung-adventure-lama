@@ -44,13 +44,21 @@ class TransactionController extends Controller
         return redirect()->route('admin.transactions.index')->with('success', 'Transaksi loket berhasil dicatat.');
     }
 
-    public function edit(Transaction $transaction): View
+    public function edit(Transaction $transaction): View|RedirectResponse
     {
+        if (! $transaction->isLoket()) {
+            return $this->onlineLocked();
+        }
+
         return view('admin.transactions.edit', ['transaction' => $transaction] + $this->formData());
     }
 
     public function update(UpdateTransactionRequest $request, Transaction $transaction): RedirectResponse
     {
+        if (! $transaction->isLoket()) {
+            return $this->onlineLocked();
+        }
+
         $transaction->update($this->prepare($request->validated()));
 
         return redirect()->route('admin.transactions.index')->with('success', 'Transaksi berhasil diperbarui.');
@@ -58,6 +66,10 @@ class TransactionController extends Controller
 
     public function destroy(Transaction $transaction): RedirectResponse
     {
+        if (! $transaction->isLoket()) {
+            return $this->onlineLocked();
+        }
+
         $transaction->delete();
 
         return back()->with('success', 'Transaksi dihapus.');
@@ -87,5 +99,11 @@ class TransactionController extends Controller
             'packages' => AttractionPackage::with('attraction')->orderBy('name')->get(),
             'curugs' => Curug::where('is_active', true)->orderBy('name')->get(),
         ];
+    }
+
+    private function onlineLocked(): RedirectResponse
+    {
+        return redirect()->route('admin.transactions.index')
+            ->with('error', 'Transaksi online dibuat otomatis dari pesanan tiket dan tidak dapat diubah di sini.');
     }
 }
