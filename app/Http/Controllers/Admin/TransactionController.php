@@ -75,6 +75,51 @@ class TransactionController extends Controller
         return back()->with('success', 'Transaksi dihapus.');
     }
 
+    public function recap(Request $request): View
+    {
+        $request->validate([
+            'mode' => ['nullable', 'in:harian,bulanan'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
+        $mode = $request->input('mode', 'harian');
+        $from = $request->date('from') ?? now()->startOfMonth();
+        $to = $request->date('to') ?? now();
+        $format = $mode === 'bulanan' ? '%Y-%m' : '%Y-%m-%d';
+
+        $base = Transaction::query()
+            ->whereBetween('transactions.transaction_date', [$from->toDateString(), $to->toDateString()]);
+
+        $rows = (clone $base)
+            ->selectRaw("DATE_FORMAT(transactions.transaction_date, '{$format}') as periode,
+                COUNT(*) as jumlah,
+                SUM(transactions.visitor_count) as total_pengunjung,
+                SUM(transactions.transaction_value) as total_nilai")
+            ->groupBy('periode')
+            ->orderBy('periode')
+            ->get();
+
+        $perItem = (clone $base)
+            ->leftJoin('attraction_packages', 'attraction_packages.id', '=', 'transactions.attraction_package_id')
+            ->selectRaw("COALESCE(attraction_packages.name, 'Tiket curug') as item,
+                SUM(transactions.visitor_count) as total_pengunjung,
+                SUM(transactions.transaction_value) as total_nilai")
+            ->groupBy('item')
+            ->orderByDesc('total_nilai')
+            ->get();
+
+        return view('admin.transactions.recap', [
+            'rows' => $rows,
+            'perItem' => $perItem,
+            'mode' => $mode,
+            'from' => $from,
+            'to' => $to,
+            'totalPengunjung' => $rows->sum('total_pengunjung'),
+            'totalNilai' => $rows->sum('total_nilai'),
+        ]);
+    }
+
     /** Hitung nilai otomatis: jumlah pengunjung x harga satuan (snapshot saat dicatat). */
     private function prepare(array $data): array
     {
