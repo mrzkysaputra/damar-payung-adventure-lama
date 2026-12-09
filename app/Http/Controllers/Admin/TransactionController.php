@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreTransactionRequest;
+use App\Models\AttractionPackage;
+use App\Models\Curug;
 use App\Models\Transaction;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -21,5 +25,47 @@ class TransactionController extends Controller
             ->withQueryString();
 
         return view('admin.transactions.index', compact('transactions'));
+    }
+
+    public function create(): View
+    {
+        return view('admin.transactions.create', $this->formData());
+    }
+
+    public function store(StoreTransactionRequest $request): RedirectResponse
+    {
+        $data = $this->prepare($request->validated());
+        $data['user_id'] = $request->user()->id;
+        $data['type'] = 'loket';
+
+        Transaction::create($data);
+
+        return redirect()->route('admin.transactions.index')->with('success', 'Transaksi loket berhasil dicatat.');
+    }
+
+    /** Hitung nilai otomatis: jumlah pengunjung x harga satuan (snapshot saat dicatat). */
+    private function prepare(array $data): array
+    {
+        $isPaket = $data['item_type'] === 'paket';
+
+        $unitPrice = $isPaket
+            ? (float) AttractionPackage::findOrFail($data['attraction_package_id'])->price
+            : (float) Curug::findOrFail($data['curug_id'])->ticket_price;
+
+        return [
+            'transaction_date' => $data['transaction_date'],
+            'visitor_count' => $data['visitor_count'],
+            'attraction_package_id' => $isPaket ? $data['attraction_package_id'] : null,
+            'curug_id' => $isPaket ? null : $data['curug_id'],
+            'transaction_value' => $data['visitor_count'] * $unitPrice,
+        ];
+    }
+
+    private function formData(): array
+    {
+        return [
+            'packages' => AttractionPackage::with('attraction')->orderBy('name')->get(),
+            'curugs' => Curug::where('is_active', true)->orderBy('name')->get(),
+        ];
     }
 }
