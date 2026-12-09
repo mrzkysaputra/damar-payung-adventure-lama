@@ -115,4 +115,68 @@ class TransactionTest extends TestCase
             'visitor_count' => 0,
         ])->assertSessionHasErrors('visitor_count');
     }
+
+    public function test_transaksi_loket_dapat_diubah(): void
+    {
+        $transaksi = $this->transaksi('loket');
+        $curugId = $this->curug(20000);
+
+        $this->actingAs($this->admin())->put("/admin/transactions/{$transaksi->id}", [
+            'transaction_date' => now()->toDateString(),
+            'item_type' => 'tiket',
+            'curug_id' => $curugId,
+            'visitor_count' => 5,
+        ])->assertRedirect('/admin/transactions');
+
+        $this->assertEquals(100000, $transaksi->fresh()->transaction_value);
+    }
+
+    public function test_transaksi_loket_dapat_dihapus(): void
+    {
+        $transaksi = $this->transaksi('loket');
+
+        $this->actingAs($this->admin())->delete("/admin/transactions/{$transaksi->id}")->assertRedirect();
+
+        $this->assertModelMissing($transaksi);
+    }
+
+    public function test_transaksi_online_tidak_dapat_diubah(): void
+    {
+        $transaksi = $this->transaksi('website');
+
+        $this->actingAs($this->admin())->get("/admin/transactions/{$transaksi->id}/edit")
+            ->assertRedirect('/admin/transactions');
+
+        $this->actingAs($this->admin())->put("/admin/transactions/{$transaksi->id}", [
+            'transaction_date' => now()->toDateString(),
+            'item_type' => 'tiket',
+            'curug_id' => $this->curug(),
+            'visitor_count' => 9,
+        ])->assertRedirect('/admin/transactions');
+
+        $this->assertSame(2, $transaksi->fresh()->visitor_count);
+    }
+
+    public function test_transaksi_online_tidak_dapat_dihapus(): void
+    {
+        $transaksi = $this->transaksi('website');
+
+        $this->actingAs($this->admin())->delete("/admin/transactions/{$transaksi->id}")->assertRedirect();
+
+        $this->assertModelExists($transaksi);
+    }
+
+    public function test_rekap_menjumlahkan_transaksi(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            $this->markTestSkipped('Rekap memakai DATE_FORMAT milik MySQL.');
+        }
+
+        $this->transaksi('loket', ['visitor_count' => 2, 'transaction_value' => 20000]);
+        $this->transaksi('website', ['visitor_count' => 3, 'transaction_value' => 30000]);
+
+        $this->actingAs($this->admin())->get('/admin/transactions/rekap')
+            ->assertOk()
+            ->assertSee('Rp50.000');
+    }
 }
