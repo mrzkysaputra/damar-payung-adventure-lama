@@ -56,6 +56,13 @@ class TransactionController extends Controller
         return redirect()->route('admin.transactions.index')->with('success', 'Transaksi berhasil diperbarui.');
     }
 
+    public function destroy(Transaction $transaction): RedirectResponse
+    {
+        $transaction->delete();
+
+        return back()->with('success', 'Transaksi dihapus.');
+    }
+
     /** Hitung nilai otomatis: jumlah pengunjung x harga satuan (snapshot saat dicatat). */
     private function prepare(array $data): array
     {
