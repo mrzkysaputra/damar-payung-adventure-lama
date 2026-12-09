@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTransactionRequest;
+use App\Http\Requests\UpdateTransactionRequest;
 use App\Models\AttractionPackage;
 use App\Models\Curug;
 use App\Models\Transaction;
@@ -41,6 +42,18 @@ class TransactionController extends Controller
         Transaction::create($data);
 
         return redirect()->route('admin.transactions.index')->with('success', 'Transaksi loket berhasil dicatat.');
+    }
+
+    public function edit(Transaction $transaction): View
+    {
+        return view('admin.transactions.edit', ['transaction' => $transaction] + $this->formData());
+    }
+
+    public function update(UpdateTransactionRequest $request, Transaction $transaction): RedirectResponse
+    {
+        $transaction->update($this->prepare($request->validated()));
+
+        return redirect()->route('admin.transactions.index')->with('success', 'Transaksi berhasil diperbarui.');
     }
 
     /** Hitung nilai otomatis: jumlah pengunjung x harga satuan (snapshot saat dicatat). */
