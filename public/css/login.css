@@ -1,0 +1,59 @@
+/* login.css: gaya halaman Masuk Panel Admin (sesuai desain Figma). Milik Anggota 1. */
+@import url('https://fonts.googleapis.com/css2?family=Commissioner:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root{
+    --lg-bg:#fff8f5; --lg-line:#c1c8c2; --lg-forest:#012d1d; --lg-ink:#1f1b17;
+    --lg-muted:#414844; --lg-hint:#717973; --lg-chip:#aeeecb; --lg-chip-ink:#0e3727;
+    --lg-link:#2c694e; --lg-amber:#b56100; --lg-amber-dark:#8f4d00;
+}
+*{box-sizing:border-box}
+body.login-page{margin:0;min-height:100vh;background:var(--lg-bg);color:var(--lg-ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+
+.lg-header{border-bottom:1px solid var(--lg-line);background:var(--lg-bg)}
+.lg-header-inner{max-width:1152px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lg-brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+.lg-logo{width:40px;height:40px;border-radius:999px;background:var(--lg-forest);display:grid;place-items:center}
+.lg-brand-name{display:block;font-weight:700;font-size:20px;line-height:28px;color:var(--lg-forest)}
+.lg-brand-sub{display:block;font-weight:500;font-size:12px;line-height:16px;color:var(--lg-muted)}
+.lg-back{display:flex;align-items:center;gap:4px;color:var(--lg-muted);font-weight:600;font-size:14px;text-decoration:none}
+.lg-back:hover{color:var(--lg-forest)}
+
+.lg-main{display:flex;justify-content:center;padding:64px 24px}
+.lg-card{width:100%;max-width:448px;background:#fff;border:1px solid var(--lg-line);border-radius:24px;padding:33px;display:flex;flex-direction:column;gap:24px}
+.lg-chip{display:inline-flex;align-items:center;gap:4px;background:var(--lg-chip);color:var(--lg-chip-ink);border-radius:999px;padding:4px 12px;font-weight:500;font-size:12px}
+.lg-title{font-family:'Commissioner',sans-serif;font-weight:700;font-size:36px;line-height:44px;letter-spacing:-.25px;margin:8px 0}
+.lg-desc{margin:0;font-size:14px;line-height:22px;color:var(--lg-muted)}
+
+.lg-form{display:flex;flex-direction:column;gap:16px}
+.lg-field{display:flex;flex-direction:column;gap:4px}
+.lg-label{font-weight:600;font-size:14px;color:var(--lg-ink)}
+.lg-label-row{display:flex;justify-content:space-between;align-items:center}
+.lg-input{width:100%;min-height:44px;padding:13px 17px;border:1px solid var(--lg-line);border-radius:12px;background:#fff;font:400 14px 'Plus Jakarta Sans',sans-serif;color:var(--lg-ink)}
+.lg-input::placeholder{color:var(--lg-hint)}
+.lg-input:focus{outline:2px solid var(--lg-link);outline-offset:1px;border-color:var(--lg-link)}
+.lg-input.is-invalid{border-color:#b3261e}
+.lg-pass{position:relative}
+.lg-pass .lg-input{padding-right:49px}
+.lg-eye{position:absolute;top:0;right:0;bottom:0;padding:0 12px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.lg-remember{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;color:var(--lg-muted);cursor:pointer}
+.lg-remember input{width:16px;height:16px;margin:0;accent-color:var(--lg-amber)}
+
+.lg-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:12px 24px;border:0;border-radius:999px;background:var(--lg-amber);color:#fff;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.lg-btn:hover{background:var(--lg-amber-dark)}
+.lg-note{display:flex;gap:8px;align-items:flex-start;border-top:1px solid var(--lg-line);padding-top:17px;font-weight:500;font-size:12px;line-height:16px;color:var(--lg-muted)}
+.lg-note svg{flex:none}
+
+.lg-alert{border-radius:12px;padding:12px 16px;font-size:13px;line-height:20px;background:#fde8e6;border:1px solid #f3bcb7;color:#7a1d17}
+.lg-alert ul{margin:4px 0 0;padding-left:18px}
+.lg-alert-ok{background:#e3f4e7;border-color:#b9dec2;color:#0e3727}
+
+@media (max-width:480px){
+    .lg-main{padding:32px 16px}
+    .lg-card{padding:24px}
+    .lg-title{font-size:30px;line-height:38px}
+    .lg-back span{display:none}
+}
+
+.lg-link{font-weight:500;font-size:12px;color:var(--lg-link);text-decoration:none}
+.lg-link:hover{text-decoration:underline}
+.lg-back-link{display:inline-block;margin-top:8px}

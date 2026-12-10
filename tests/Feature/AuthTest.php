@@ -40,7 +40,12 @@ class AuthTest extends TestCase
 
     public function test_halaman_login_tampil(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Masuk Admin');
+         $this->get('/login')->assertOk()->assertSee('Masuk Panel Admin')->assertSee('Lupa kata sandi?');
+    }
+
+        public function test_halaman_lupa_sandi_tampil(): void
+    {
+        $this->get('/lupa-sandi')->assertOk()->assertSee('Lupa Kata Sandi?');
     }
 
     public function test_tamu_dialihkan_dari_admin_ke_login(): void
