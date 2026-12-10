@@ -3,71 +3,93 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Masuk Admin · Damar Payung Adventure</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+    <title>Masuk Panel Admin · Damar Payung</title>
+    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
 </head>
-<body class="auth-page">
+<body class="login-page">
 
-<header class="auth-header">
-    <a class="auth-brand" href="{{ route('home') }}">
-        <span class="auth-logo" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 4 6 2-3 6 8z"/></svg>
-        </span>
-        Damar Payung
-    </a>
-    <a class="auth-back" href="{{ route('home') }}">&larr; Kembali ke Beranda</a>
+<header class="lg-header">
+    <div class="lg-header-inner">
+        <a class="lg-brand" href="{{ route('home') }}">
+            <span class="lg-logo" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l-5 8h3l-4 7h12l-4-7h3z"/><path d="M12 18v3"/></svg>
+            </span>
+            <span>
+                <span class="lg-brand-name">Damar Payung</span>
+                <span class="lg-brand-sub">Panel Pengelola</span>
+            </span>
+        </a>
+        <a class="lg-back" href="{{ route('home') }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+            <span>Kembali ke Situs Publik</span>
+        </a>
+    </div>
 </header>
 
-<main class="auth-main">
-    <section class="auth-aside">
-        <div class="auth-photo" role="img" aria-label="Pemandangan curug Damar Payung"></div>
-        <h2>Kelola wisata Damar Payung dalam satu tempat</h2>
-        <p>Atur kuota curug, wahana, paket, dan transaksi pengunjung dari satu halaman pengelola.</p>
-    </section>
+<main class="lg-main">
+    <section class="lg-card">
+        <div>
+            <span class="lg-chip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><circle cx="12" cy="11" r="2"/></svg>
+                Akses Pengelola
+            </span>
+            <h1 class="lg-title">Masuk Panel Admin</h1>
+            <p class="lg-desc">Masuk menggunakan akun petugas atau koordinator untuk mengelola transaksi loket, verifikasi bayar, dan konten wisata.</p>
+        </div>
 
-    <section class="auth-card">
-        <h1>Masuk Admin</h1>
-        <p class="auth-sub">Halaman ini khusus pengelola Damar Payung Adventure.</p>
-
+        @if(session('success'))<div class="lg-alert lg-alert-ok">{{ session('success') }}</div>@endif
+        @if(session('error'))<div class="lg-alert">{{ session('error') }}</div>@endif
         @if($errors->any())
-            <div class="auth-alert" role="alert">{{ $errors->first() }}</div>
+            <div class="lg-alert" role="alert">
+                <strong>Periksa kembali isian Anda:</strong>
+                <ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+            </div>
         @endif
 
-        <form method="POST" action="{{ route('login.store') }}">
+        <form class="lg-form" method="POST" action="{{ route('login.store') }}">
             @csrf
-
-            <label for="email">Email</label>
-            <input id="email" class="auth-input" type="email" name="email"
-                   value="{{ old('email') }}" placeholder="contoh: nama@damarpayung.test" required autofocus>
-
-            <label for="password">Kata Sandi</label>
-            <div class="auth-pass">
-                <input id="password" class="auth-input" type="password" name="password"
-                       placeholder="Masukkan kata sandi" required>
-                <button type="button" class="auth-eye" id="togglePass" aria-label="Tampilkan kata sandi">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-                </button>
+            <div class="lg-field">
+                <label class="lg-label" for="email">ID Petugas atau Username</label>
+                <input class="lg-input @error('email') is-invalid @enderror" id="email" type="email" name="email"
+                       value="{{ old('email') }}" placeholder="contoh: admin1@damarpayung.com" required autofocus>
             </div>
 
-            <label class="auth-remember"><input type="checkbox" name="remember" value="1"> Ingat saya</label>
+            <div class="lg-field">
+                <div class="lg-label-row">
+                    <label class="lg-label" for="password">Kata Sandi</label>
+                    <a class="lg-link" href="{{ route('login.help') }}">Lupa kata sandi?</a>
+                </div>
+                <div class="lg-pass">
+                    <input class="lg-input" id="password" type="password" name="password" placeholder="Masukkan kata sandi admin" required>
+                    <button class="lg-eye" type="button" id="togglePassword" aria-label="Tampilkan kata sandi">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#414844" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
 
-            <button class="auth-submit">Masuk</button>
+            <label class="lg-remember">
+                <input type="checkbox" name="remember" value="1">
+                Ingat saya di perangkat ini
+            </label>
+
+            <button class="lg-btn" type="submit">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+                Masuk ke Dasbor
+            </button>
         </form>
 
-        <p class="auth-foot">Akun admin dibuat oleh pengelola yang sudah terdaftar. Hubungi mereka jika kamu belum punya akun.</p>
+        <div class="lg-note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2c694e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            <span>Sesi login pengelola dipantau dan dicatat otomatis pada log keamanan sistem.</span>
+        </div>
     </section>
 </main>
 
 <script>
-    const toggle = document.getElementById('togglePass');
-    const field = document.getElementById('password');
-    toggle.addEventListener('click', () => {
-        const hidden = field.type === 'password';
-        field.type = hidden ? 'text' : 'password';
-        toggle.setAttribute('aria-label', hidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+    // Tombol mata: ganti jenis input antara password dan text.
+    document.getElementById('togglePassword').addEventListener('click', function () {
+        var input = document.getElementById('password');
+        input.type = input.type === 'password' ? 'text' : 'password';
     });
 </script>
 </body>
