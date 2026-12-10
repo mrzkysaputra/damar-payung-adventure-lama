@@ -30,6 +30,13 @@ class SecurityController extends Controller
                 ->havingRaw('count(*) >= ?', [LoginMonitor::LOCK_AT])
                 ->get(),
 
+            // Email yang dianggap mencurigakan: gagal >= THRESHOLD kali dalam WINDOW menit terakhir.
+            'suspicious' => LoginAttempt::where('status', 'failed')
+                ->where('attempted_at', '>=', now()->subMinutes(LoginMonitor::WINDOW))
+                ->groupBy('email')
+                ->havingRaw('count(*) >= ?', [LoginMonitor::THRESHOLD])
+                ->pluck('email'),
+
             // Riwayat percobaan login, terbaru di atas.
             'attempts' => LoginAttempt::orderByDesc('attempted_at')
                 ->orderByDesc('id')

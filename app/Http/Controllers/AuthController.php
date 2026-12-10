@@ -41,6 +41,7 @@ class AuthController extends Controller
                 'email' => $credentials['email'],
                 'status' => 'success',
                 'ip_address' => $request->ip(),
+                'user_agent' => substr((string) $request->userAgent(), 0, 255),
                 'attempted_at' => now(),
             ]);
 
@@ -52,6 +53,7 @@ class AuthController extends Controller
             'email' => $credentials['email'],
             'status' => 'failed',
             'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 255),
             'attempted_at' => now(),
         ]);
 
